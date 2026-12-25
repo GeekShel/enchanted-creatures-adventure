@@ -19,8 +19,8 @@ const PLACES={title,home,path,maze,beast,farm,house,cafe,palace,puzzle,chase,end
 const A=new Audio3();A.music=setting.get('music',true);A.sounds=setting.get('sounds',true);
 const G={A,save:new Save(),level:LEVELS[0],place:'title',X:null,time:0,paused:false,busy:0};window.__game=G;
 Object.defineProperty(G,'s',{get:()=>G.save.s||(G.blank??=fresh())});
-const ui=G.ui=new UI(G);ui.fit();
-try{G.E=new Engine($('#c'),setting.get('quality','high'))}catch(e){$('#load b').textContent='This browser can’t show 3D here. Try opening the page in Chrome.';throw e}
+const ui=G.ui=new UI(G);ui.tall=setting.get('view','wide')==='tall';ui.fit();
+try{G.E=new Engine($('#c'),setting.get('quality','high'));G.E.tall=ui.tall}catch(e){$('#load b').textContent='This browser can’t show 3D here. Try opening the page in Chrome.';throw e}
 const E=G.E,view=G.view=new View(E),powers=G.powers=new Powers(G);
 // ------- waiting that stops with the menu open -------
 const waits=new Set();G.wait=s=>new Promise(r=>waits.add({t:s,r}));
@@ -32,7 +32,7 @@ G.go=async(name,o={})=>{const me=++G.busy,P=PLACES[name],first=!G.X;if(!first&&!
   const X=new World(G);X.mats=E.materials();X.scene=E.start(P.light);G.X=null;
   try{await P.build(X)}catch(e){console.error('build',name,e);window.__err=name+': '+e.message;throw e}if(me!==G.busy)return;
   if(P!==title){const H=HEROES[G.level.hero],c=await X.char(H.model);X.hero=c;const at=X.spawn(s.cp),k=o.keep;X.player=new Player(G,X,c,H);X.player.at(k?k[0]:at.x,k?k[1]:0,k?k[2]:at.z,k?k[3]:at.ry);view.snap(k?k[3]:at.ry);view.set(P.views.includes(G.view.kind)&&G.view.kind!=='room'&&P.views[0]!=='room'?G.view.kind:P.views[0]);X.views??=P.views;view.k=9}else view.cut=true;ui.controls({joy:1,jump:1});
-  if(me!==G.busy)return;X.ready=true;G.X=X;E.resize();for(const c of X.chars)c.update(.016,G.time);step(.016);E.render();ui.play(name!=='title');ui.stats();$('#title').hidden=name!=='title';if(name==='title'){$('#cont').hidden=!G.save.any||G.s.done;$('#start').textContent=G.save.any?'New game':'Play'}ui.load(false);A.play(P.music);window.__ready=name;slowN=fastN=0;look=1.2;
+  if(me!==G.busy)return;X.ready=true;G.X=X;X.lay?.(ui.tall);E.resize();for(const c of X.chars)c.update(.016,G.time);step(.016);E.render();ui.play(name!=='title');ui.stats();$('#title').hidden=name!=='title';if(name==='title'){$('#cont').hidden=!G.save.any||G.s.done;$('#start').textContent=G.save.any?'New game':'Play'}ui.load(false);A.play(P.music);window.__ready=name;slowN=fastN=0;look=1.2;
   if(name!=='title')setTimeout(()=>{if(me===G.busy){X.live=true;X.begin?.()}},350)};
 G.newGame=()=>{G.save.start();G.go('home')};G.title=()=>G.go('title');
 // ------- hearts and wands -------
@@ -81,12 +81,17 @@ press('#gear',()=>{A.start();A.fx('tap',.6);menu($('#menu').hidden)});$('#close'
 const sw=()=>{for(const k of['music','sounds'])document.querySelector(`[data-s=${k}]`).setAttribute('aria-checked',A[k])};sw();document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{A.start();const k=b.dataset.s;A[k]=!A[k];setting.put(k,A[k]);A.apply();if(k==='sounds'&&!A.sounds)A.hush();if(k==='sounds')A.vg?.gain.setTargetAtTime(0,A.c.currentTime,.03);sw()});
 const qm=()=>document.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===E.q));qm();
 const setQ=G.setQ=q=>{if(q===E.q&&!E.care)return;const p=P();E.care=0;E.setQuality(q);qm();return G.go(G.place,{now:true,cp:G.s.cp,keep:p&&!PLACES[G.place].noKeep?[p.pos.x,Math.max(0,p.pos.y),p.pos.z,p.c.g.rotation.y]:null})};document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{setting.put('quality',b.dataset.q);menu(false);setQ(b.dataset.q)});
+// ------- the view: sideways or upright. The phone's own screen is held that way where it is allowed (full screen, or installed), and otherwise the stage is turned -------
+const hold=async()=>{try{await Promise.race([screen.orientation.lock(ui.tall?'portrait':'landscape'),new Promise(r=>setTimeout(r,1200))])}catch{}};
+const vm=()=>document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.view==='tall')===ui.tall));vm();
+let turning=false;const setView=G.setView=async v=>{const tall=v==='tall';if(turning||tall===ui.tall)return;turning=true;setting.put('view',v);G.dropStick();const was=G.paused;G.paused=true;
+  await ui.fade(async()=>{ui.tall=E.tall=tall;vm();if(isFull()||installed)await hold();fit(true)});G.paused=was;turning=false};document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{A.start();menu(false);setView(b.dataset.view)});
 // ------- full screen: asked for on the first tap, and by its own button. The app around the page may say no. -------
 const isFull=()=>installedFull||!!(document.fullscreenElement||document.webkitFullscreenElement);
-const goFull=async()=>{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(isFull())return true;if(!f)return false;try{await Promise.race([f.call(d,{navigationUI:'hide'}),new Promise((_,no)=>setTimeout(no,1500))])}catch{}if(!isFull())return false;fullUI();try{await screen.orientation.lock('landscape')}catch{}return true};
+const goFull=async()=>{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(isFull())return true;if(!f)return false;try{await Promise.race([f.call(d,{navigationUI:'hide'}),new Promise((_,no)=>setTimeout(no,1500))])}catch{}if(!isFull())return false;fullUI();await hold();return true};
 const fullUI=()=>{const f=isFull();document.body.classList.toggle('full',f);const b=$('#full');if(b)b.textContent=f?'Leave full screen':'Full screen'};
 const askFull=async()=>{A.start();if(await goFull())return;menu(false);G.paused=true;await ui.ask('Full screen is not allowed here',onSite?'Add the game to your home screen from the browser’s menu, and open it from there.':'The app you opened this in keeps its own bars around the game. Open the same page in Chrome, then press this button again.',[['OK',1]]);G.paused=false};
-if(installedFull||(installed&&!document.documentElement.requestFullscreen)){$('#fs').remove();$('#full').remove();try{screen.orientation.lock('landscape').catch(()=>{})}catch{}}
+if(installedFull||(installed&&!document.documentElement.requestFullscreen)){$('#fs').remove();$('#full').remove();hold()}
 else{$('#full').onclick=()=>isFull()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):askFull();$('#fs').onclick=askFull}
 for(const e of document.querySelectorAll('.ver'))e.textContent='Version '+VERSION;setup($('#install'),()=>G.place==='title'&&!A.on);
 // a touch counts as a tap for the browser only when the finger lifts
@@ -106,7 +111,9 @@ const pace=G.pace=new Pace();
 function loop(t){requestAnimationFrame(loop);if(!pace.draw(t))return;const raw=(t-last)/1000;last=t;if(window.__still||document.hidden)return;if(G.paused){return}const dt=Math.min(.05,raw);if(G.fixing)return;step(dt);if(G.X){E.render();look-=dt;if(look<0){look=12;if(E.check(G.fullCheck!==false)){G.repairs=(G.repairs||0)+1;look=1}}}G.frames=(G.frames||0)+1;keepT+=dt;if(keepT>4&&dirty){keepT=0;dirty=false;G.save.keep()}
   // keeps it smooth: a slow phone first gets a softer picture, then the next setting down
   if(raw<.5&&G.X){raw>.030?slowN++:fastN++;if(slowN+fastN>110){if(slowN>70){if(E.scale>.7){E.scale=Math.max(.65,E.scale-.15);E.resize()}else if(auto()&&E.q!=='low')setQ(E.q==='high'?'medium':'low')}slowN=fastN=0}}}
-const fit=()=>{const w=ui.w,h=ui.h;ui.fit();if(w!==ui.w||h!==ui.h){E.resize();view.cut=true;look=Math.min(look,.9)}};G.fit=fit;const refit=()=>{fit();setTimeout(fit,250);setTimeout(fit,900)};addEventListener('resize',fit);addEventListener('orientationchange',refit);window.visualViewport?.addEventListener('resize',fit);for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{fullUI();refit()});
+const fit=force=>{const w=ui.w,h=ui.h;ui.fit();if(force===true||w!==ui.w||h!==ui.h){E.resize();view.cut=true;look=Math.min(look,.9);
+  // the drawing surface is empty after a new size: draw again at once, also while the menu is open
+  const X=G.X;if(X&&!G.fixing){X.lay?.(ui.tall);view.update(0,X,G.time);if(X.player)ui.placeBalls(E,v3);E.render()}}};G.fit=fit;const refit=()=>{fit();setTimeout(fit,250);setTimeout(fit,900)};addEventListener('resize',fit);addEventListener('orientationchange',refit);try{screen.orientation.addEventListener('change',refit)}catch{}window.visualViewport?.addEventListener('resize',fit);for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{fullUI();refit()});
 addEventListener('pagehide',()=>G.save.keep());document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=performance.now();G.save.keep();G.dropStick();A.c?.suspend()}else{A.c?.resume();last=hiddenAt=performance.now()}});document.addEventListener('contextmenu',e=>e.preventDefault());
 G.tick=(sec,draw)=>{for(let t=0;t<sec-1e-6;t+=1/60)step(1/60);if(draw!==false)E.render();return[E.r.info.render.triangles,E.r.info.render.calls]};
 fetch('audio/loops.json').then(r=>r.json()).then(setLoops).catch(()=>{}).finally(()=>Promise.all([document.fonts?.load('400 20px Lilita'),document.fonts?.load('700 20px Baloo'),document.fonts?.load('500 20px Baloo')]).catch(()=>{}).finally(()=>{G.go('title');requestAnimationFrame(loop)}));

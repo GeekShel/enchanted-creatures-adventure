@@ -23,8 +23,8 @@ export class Engine{
   tune(){const q={...QUALITY[this.q]};if(this.care>0){q.ao=false;q.shadow=Math.min(q.shadow,2048)}if(this.care>1){q.post=false;q.dpr=Math.min(q.dpr,1.5)}this.Q=q}
   setQuality(q){this.see??={value:new THREE.Vector4(0,0,-1,0)};this.scale=1;this.q=q;this.tune();this.create()}
   resize(){const w=this.canvas.offsetWidth||innerWidth,h=this.canvas.offsetHeight||innerHeight,pr=Math.min(devicePixelRatio||1,this.Q.dpr,Math.sqrt(3.4e6/(w*h)))*this.scale,k=[w,h,pr].join();if(k===this.size)return;this.size=k;this.w=w;this.h=h;this.r.setPixelRatio(pr);this.r.setSize(w,h,false);this.camera.aspect=w/h;this.fit();if(this.composer){this.composer.setPixelRatio(pr);this.composer.setSize(w,h)}}
-  fit(){ // keep the sides of the picture in view when the screen is not wide
-    const c=this.camera,f=this.fov||38,want=16/9;c.fov=c.aspect<want?2*Math.atan(Math.tan(f*Math.PI/360)*Math.min(want/c.aspect,2.1))*180/Math.PI:f;c.updateProjectionMatrix()}
+  fit(){ // keep the sides of the picture in view when the screen is not wide. (For the upright view, view.js works out the whole picture.)
+    const c=this.camera,f=this.fov||38,want=16/9;c.fov=!this.tall&&c.aspect<want?2*Math.atan(Math.tan(f*Math.PI/360)*Math.min(want/c.aspect,2.1))*180/Math.PI:f;c.updateProjectionMatrix()}
   materials(){ if(this.mats)return this.mats;const P=this.Q.phys,M=(o,p)=>P?new THREE.MeshPhysicalMaterial({...o,...p}):new THREE.MeshStandardMaterial(o),v={vertexColors:true};
     return this.mats=this.window({simple:!!this.Q.simple,brick:M({...v,roughness:.42},{clearcoat:.35,clearcoatRoughness:.28}),wood:M({...v,roughness:.62},{clearcoat:.12,clearcoatRoughness:.5}),
       gold:M({...v,roughness:.24,metalness:.85,envMapIntensity:1.5}),glow:new THREE.MeshBasicMaterial({vertexColors:true}),lamp:M({...v,roughness:.5,emissive:'#ffb75a',emissiveIntensity:1.5}),

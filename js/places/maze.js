@@ -96,5 +96,5 @@ async build(X){const Q=X.G,s=Q.s,D=Q.level.maze,M=X.M=makeMaze(D),W=M.W*S+2,H=M.
     if(!gates[2].open&&i===2){const now=M.room.has(k);if(now&&!entered){entered=true;newTune();Q.ui.goal(TUNE);Q.say('maze-gate3',{once:true}).then(()=>X.alive&&sing())}quiet+=now?dt:0;if(now&&quiet>9)sing();if(now!==inRoom){inRoom=now;if(now&&entered&&quiet>3)sing()}}
     if(p.pos.z<pz(H)-.5&&!X.left){X.left=true;Q.go('beast')}});
   X.spawn=cp=>{const e=M.mid(M.parts[Math.min(cp,2)].start);return{x:e[0],z:e[1]-(cp?.7:.3),ry:PI}};
-  X.begin=()=>{way();if(!s.said['maze-0'])Q.say('maze-0',{once:true})};X.skip=i=>{for(let k=0;k<i;k++)if(!gates[k].open){gates[k].open=true;gates[k].box.on=false;s.gates[k]=1}};X.room3=c3;X.room2=c2;X.star=sm;X.spots=spots;X.mush=mush;X.order=order}};
+  X.begin=()=>{way();if(!s.said['maze-0'])Q.say('maze-0',{once:true})};X.skip=i=>{for(let k=0;k<i;k++)if(!gates[k].open){gates[k].open=true;gates[k].box.on=false;s.gates[k]=1}};X.room3=c3;X.room2=c2;X.on(()=>{const p=X.player?.pos;if(p)X.wide=[c2,c3].some(c=>Math.abs(p.x-c[0])<4&&Math.abs(p.z-c[1])<3)?1.35:1});X.star=sm;X.spots=spots;X.mush=mush;X.order=order}};
 const tmp=new THREE.Vector3();let PMat;const PM=()=>PMat??=new THREE.MeshStandardMaterial({map:printTex(),transparent:true,depthWrite:false,roughness:.9,polygonOffset:true,polygonOffsetFactor:-4});

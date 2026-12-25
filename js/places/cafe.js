@@ -29,7 +29,7 @@ async build(X){const Q=X.G,s=Q.s,L=Q.level.cafe,v=room(X,{w:24,d:15,h:12,floor:(
       else if(g.st==='wait'){g.wt+=dt;let d=-g.g.rotation.y;d-=Math.round(d/6.2832)*6.2832;g.g.rotation.y+=d*Math.min(1,dt*8)}
       else if(g.st==='happy'){g.wt+=dt;if(g.wt>1.15){g.st='out';g.is('run',{rate:9});gone(g);if(seat[g.k]===g){seat[g.k]=null;wait[g.k]=.25}}}
       else if(g.st==='out'){const sd=g.k<2?-1:1;g.g.rotation.y=sd*PI/2;p.x+=sd*dt*3.4;p.z+=(SPOTS[g.k][1]-.6-p.z)*Math.min(1,dt*4);if(Math.abs(p.x)>6.3){g.st='off';g.g.visible=false}}
-      const b=g.bub.g;b.visible=g.st==='wait';if(b.visible){const k=Math.min(1,g.wt*5);b.position.set(p.x,1.80+Math.sin(t*2+g.k)*.03,p.z);b.scale.setScalar((.2+.66*k)*(near?.g===g?1.12:1));if(g.shake>0){g.shake-=dt;b.position.x+=Math.sin(g.shake*42)*.06}}}
+      const b=g.bub.g;b.visible=g.st==='wait';if(b.visible){const k=Math.min(1,g.wt*5);b.position.set(p.x,(X.E.tall?1.95:1.80)+Math.sin(t*2+g.k)*.03,p.z);b.scale.setScalar((.2+.66*k)*(near?.g===g?1.12:1)*(X.E.tall?1.35:1));if(g.shake>0){g.shake-=dt;b.position.x+=Math.sin(g.shake*42)*.06}}}
     if(M.on)for(let k=0;k<4;k++)if(!seat[k]&&come<L.guests){wait[k]-=dt;if(wait[k]<=0)enter(k)}
     look();dishes.forEach((d,i)=>{const n=near?.kind==='take'&&near.i===i;d.position.y+=((n?1.16:1.0)-d.position.y)*Math.min(1,dt*12);d.rotation.y=n?Math.sin(t*3)*.4:0});
     if(M.on){const b=act,n=near?.kind==='take'?'Take':near?.kind==='serve'?'Serve':X.hold>=0?'Serve':'Take';if(b.textContent!==n)b.textContent=n;b.classList.toggle('dim',!near)}});
@@ -45,7 +45,7 @@ async build(X){const Q=X.G,s=Q.s,L=Q.level.cafe,v=room(X,{w:24,d:15,h:12,floor:(
   const said=(g,k)=>{for(const q of pool)q.who='guest'+pool.indexOf(q);g.who='guest';Q.say('guest-'+(k+g.girl),{force:true})};
   // the sweet
   const cn=candy();cn.position.set(DX[4],1.45,-2.35);cn.visible=false;X.add(cn);const gl=glint(X,[DX[4],1.45,-2.35],{col:'#ffb0dc',s:1.1});gl.visible=false;X.on((d,t)=>{cn.rotation.y=t*1.5;gl.position.copy(cn.position)});
-  X.limit=p=>{p.x=Math.max(-4.3,Math.min(4.3,p.x));p.z=Math.max(-1.55,Math.min(2.75,p.z))};X.camBox=[-4.5,4.5,-1.9,7.4];X.see=false;X.room={p:[0,4.75,7.2],t:[0,.62,-1.15],fov:42};X.spawn=()=>({x:0,z:-.35,ry:s.visit?PI:0});
+  X.limit=p=>{p.x=Math.max(-4.3,Math.min(4.3,p.x));p.z=Math.max(-1.55,Math.min(2.75,p.z))};X.camBox=[-4.5,4.5,-1.9,7.4];X.see=false;X.room={p:[0,4.75,7.2],t:[0,.62,-1.15],fov:42,tall:{p:[0,8.6,7.6],t:[0,.2,-.7],w:8.1,sway:.04}};X.spawn=()=>({x:0,z:-.35,ry:s.visit?PI:0});
   let ex=null,going=false,busy=false;const won=async()=>{s.cp=1;Q.save.keep();chefs.forEach(c=>c.is('cheer'));X.hero.is('cheer');await Q.wait(1.8);if(!X.alive)return;chefs.forEach(c=>c.is('cook'));await Q.say('cafe-7',{force:true});if(X.alive)sweet(true)};
   const sweet=async talk=>{const p=X.player;p.lock=1;cn.visible=gl.visible=true;if(talk||!s.said['cafe-8'])await Q.say('cafe-8');if(!X.alive)return;p.lock=0;p.c.is('idle');Q.ui.controls({joy:1,jump:1});Q.powers.show(['speed']);Q.ui.goal('Take the sweet from Sam')},out=()=>{ex=X.mark(3.45,2.1);Q.ui.goal('Go out to the garden')};
   X.begin=async()=>{Q.ui.goal(null);if(s.visit===3){return visit(X,{at:[DX[0],-2.2],r:1.5,goal:'Say thank you to the chefs',lines:['thanks','ending-3'],next:'ending',stage:{x:-1.6,z:-1.3,ry:-.5,bird:[.0,-1.0],shot:{p:[-1.0,2.0,3.4],t:[-1.45,1.25,-2.6],fov:44}}})}

@@ -5,10 +5,14 @@ import {VIEW_NAMES} from './view.js';
 export const $=s=>document.querySelector(s);
 const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6C5 15.4 2.4 12 2.4 8.4 2.4 5.5 4.6 3.4 7.3 3.4c1.9 0 3.600 1 4.700 2.700 1.100-1.700 2.800-2.700 4.700-2.700 2.700 0 4.900 2.100 4.900 5 0 3.600-2.600 7-9.600 12.200z"/><path class="hi" d="M5.200 8.300c0-1.500 1-2.500 2.300-2.500"/></svg>';
 export class UI{
-  constructor(G){this.G=G;this.teachOn=null}
-  // the stage is turned when the phone is held upright, so the game is always sideways. Touches are turned the same way.
-  fit(){const W=innerWidth,H=innerHeight,r=this.rot=H>W;const s=$('#stage');document.body.classList.toggle('rot',r);s.style.width=(r?H:W)+'px';s.style.height=(r?W:H)+'px';s.style.transform=r?`translateX(${W}px) rotate(90deg)`:'';this.w=r?H:W;this.h=r?W:H}
-  pt(e){return this.rot?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY]}
+  constructor(G){this.G=G;this.teachOn=null;this.tall=false}
+  // The game is played sideways or upright (this.tall), as chosen in the menu. When the screen itself is held the other way, the stage is turned, so the game
+  // always fills the screen. Touches are turned the same way. turn: 0, 1 (a quarter to the right) or -1 (to the left).
+  fit(){const W=innerWidth,H=innerHeight,T=this.tall,s=$('#stage'),c=document.body.classList,off=H>W!==T&&W!==H,mouse=off&&T&&!!globalThis.matchMedia?.('(hover:hover) and (pointer:fine)').matches;
+    // upright on a computer: a column in the middle of the window. On a phone lying on its side the top of the phone is at the left, or at the right the other way round
+    const r=this.turn=!off||mouse?0:T&&globalThis.screen?.orientation?.angle!==270?-1:1;this.rot=r!==0;this.w=r?H:mouse?Math.round(H*.6):W;this.h=r?W:H;this.ox=mouse?(W-this.w)/2|0:0;
+    c.toggle('rot',r===1);c.toggle('tor',r===-1);c.toggle('tall',T);s.style.width=this.w+'px';s.style.height=this.h+'px';s.style.transform=r===1?`translateX(${W}px) rotate(90deg)`:r?`translateY(${H}px) rotate(-90deg)`:this.ox?`translateX(${this.ox}px)`:''}
+  pt(e){return this.turn===1?[e.clientY,innerWidth-e.clientX]:this.turn?[innerHeight-e.clientY,e.clientX]:[e.clientX-(this.ox||0),e.clientY]}
   play(on){document.body.classList.toggle('play',on)}
   stats(){const s=this.G.s;if(!s)return;const n=RULES.wandsPerHeart;$('#hearts').innerHTML=Array.from({length:RULES.hearts},(_,i)=>`<i class="${i<s.hearts?'':'off'}">${HEART}</i>`).join('');$('#hearts').setAttribute('aria-label',s.hearts+' hearts');$('#wn').textContent=s.wands;$('#fill').style.width=Math.min(1,s.meter/n)*100+'%';$('#wands').classList.toggle('full',s.meter>=n)}
   pop(q){const e=$(q);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
@@ -33,7 +37,7 @@ export class UI{
   // which thumbs' buttons are there: {joy,jump,act,bomb,milk,hint,cam}
   controls(o){if(!o.joy)this.G.dropStick?.();$('#joy').hidden=$('#thumb').hidden=!o.joy;for(const k of['jump','act','bomb','hint'])$('#'+k).hidden=!o[k];$('#mleft').hidden=$('#mright').hidden=!o.milk;$('#camb').hidden=!!o.noCam||(this.G.X?.views||[]).length<2}
   // the clock of a timed game, at the left under the hearts
-  timer(t,total){const e=$('#timer');e.hidden=t==null;if(t==null){this.lastN=-1;return}const n=Math.max(0,Math.ceil(t));e.style.setProperty('--p',Math.max(0,t/total));if(n===this.lastN)return;this.lastN=n;const b=e.querySelector('b');b.textContent=n>=60?`${n/60|0}:${String(n%60).padStart(2,'0')}`:n;b.classList.toggle('long',n>=60);e.classList.toggle('hurry',n<=10);if(n<=10&&n>0)this.G.A.fx('tick',.8)}
+  timer(t,total){const e=$('#timer');e.hidden=t==null;document.body.classList.toggle('timed',t!=null);if(t==null){this.lastN=-1;return}const n=Math.max(0,Math.ceil(t));e.style.setProperty('--p',Math.max(0,t/total));if(n===this.lastN)return;this.lastN=n;const b=e.querySelector('b');b.textContent=n>=60?`${n/60|0}:${String(n%60).padStart(2,'0')}`:n;b.classList.toggle('long',n>=60);e.classList.toggle('hurry',n<=10);if(n<=10&&n>0)this.G.A.fx('tick',.8)}
   milk(side,nope){for(const[i,q]of[[0,'#mleft'],[1,'#mright']]){const b=$(q);b.classList.toggle('next',side<0?i===0:side!==i);b.classList.toggle('done',side===i);if(nope&&side===i){b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope')}}}
   meter(v){const g=$('#mb');g.parentNode.hidden=v==null;if(v!=null)g.style.width=v*100+'%'}
   viewName(k){$('#camb').setAttribute('aria-label','Switch the camera. Now: '+VIEW_NAMES[k])}

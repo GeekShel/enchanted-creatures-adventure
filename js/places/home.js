@@ -25,7 +25,7 @@ async build(X){const g=ground(X,{x:-26,z:-24,w:52,d:66,c:(x,y,z)=>x>=-13&&x<13&&
   specks(X,{n:40,cols:['#fff0c0'],box:[7,2.6,5],at:[0,.2,-2.6],size:.045});beams(X,{n:3,at:[2.2,2.0,-3.6],box:[1.4,0,1.2],len:5,tilt:[.5,.25],a:.14});clouds(X,7,{r:70,y:16,from:-1.2,span:2.4});hills(X,['#6fcf56','#5cbf4c'],{n:9,r:44,from:-1.3,span:2.6,y:-3});hills(X,['#6fcf56','#5cbf4c'],{n:10,r:40,from:1.7,span:2.9,y:-3})
   // ---- play ----
   for(const q of[[-4.4,-1.35,-6,-1.9],[2.6,4.4,-3.9,-1.4]])X.solid(...q);X.round(.55,-3.9,.62);X.limit=p=>{p.x=Math.max(-3.7,Math.min(3.7,p.x));p.z=Math.max(-5.0,Math.min(.75,p.z))};X.camBox=[-3.75,3.75,-5.4,4.2];X.see=false;
-  X.room={p:[1.3,2.2,5.1],t:[.35,.98,-1.7],fov:40};X.spawn=()=>({x:-.45,z:-1.15,ry:.28});const Q=X.G,s=Q.s;let ex=null,going=false;
+  X.room={p:[1.3,2.2,5.1],t:[.35,.98,-1.7],fov:40,tall:{p:[.9,3.9,5.2],t:[.25,.35,-1.7],w:4.6,sway:.6}};X.spawn=()=>({x:-.45,z:-1.15,ry:.28});const Q=X.G,s=Q.s;let ex=null,going=false;
   const both=()=>{if(s.clues.note&&s.clues.cloth&&!ex){ex=X.mark(0,.35);Q.ui.goal('Go out of the door');Q.say('home-5')}else if(!ex)Q.ui.goal('Look for clues',[!!s.clues.note,!!s.clues.cloth])};
   X.begin=async()=>{Q.ui.goal(null);if(s.clues.note){nt.visible=ng.visible=false}if(s.clues.cloth){c.visible=cg.visible=false}if(!s.said['home-1']){await Q.say('home-0');await Q.say('home-1');if(!X.alive)return}both();if(!s.clues.note)Q.ui.teach('stick')};
   X.on(async(dt,t)=>{const p=X.player;if(!p||p.lock||!X.live)return;

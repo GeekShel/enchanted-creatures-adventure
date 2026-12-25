@@ -32,7 +32,7 @@ async build(X){const Q=X.G,s=Q.s,r=rand(31),g=X.vox({max:6,jitter:.035,seed:5,fe
   specks(X,{n:70,cols:['#fff6b0','#ffd6ee'],box:[14,3,46],at:[0,.3,-20],size:.08});clouds(X,10,{r:80,y:22,dy:14});hills(X,['#6fcf56','#5cbf4c','#86dc62'],{n:12,r:56,h:6,y:-3});for(let i=0;i<5;i++)butterfly(X,[mid(-6-i*7)+1,1.2,-6-i*7],i);
   X.string({x:mid(STRING),z:STRING,alongX:true,kind:'one',warn:1.0,half:1.85,soft:()=>{burst(X,[X.player.pos.x,.8,X.player.pos.z],{n:20,cols:['#ffffff','#ffd23a'],size:.12});Q.A.fx('heartlost',.5);Q.ui.goal('In the maze, that costs a heart');Q.wait(4).then(()=>X.alive&&!going&&Q.ui.goal('Follow the path'))}});
   X.near(X.mark(gx*U,END-.4),40);
-  X.spawn=()=>({x:0,z:.9,ry:PI});let last=.9,going=false,fallen=0;const once={};const at=(z,k,f)=>{if(X.player.pos.z<z&&!once[k]){once[k]=1;f()}};
+  X.camTall=[-99,99,-99,3.4];X.spawn=()=>({x:0,z:.9,ry:PI});let last=.9,going=false,fallen=0;const once={};const at=(z,k,f)=>{if(X.player.pos.z<z&&!once[k]){once[k]=1;f()}};
   X.begin=()=>{Q.ui.goal('Follow the path');Q.say('path-go',{once:true});if(!s.said['path-jump'])Q.ui.teach('stick')};
   X.on(()=>{const p=X.player;if(!p||!X.live)return;
     at(-3.2,'w',()=>Q.say('path-wands',{once:true}));at(-8.4,'l',()=>{Q.say('path-log',{once:true});Q.ui.teach('jump');s.said['path-jump']=1});at(-15.4,'r',()=>{Q.say('path-brook',{once:true});Q.ui.teach('both')});at(-28.6,'s',()=>Q.say('path-string',{once:true}));at(-39.6,'g',()=>Q.say('path-gate',{once:true}));
