@@ -1,8 +1,8 @@
 // The camera. "Behind" turns to look where the hero goes, "eyes" is closer and lower, "above" looks down like a map,
-// "room" is a fixed view for indoors. A place can also hold the camera for a moment (shot).
+// "room" is a fixed view of a whole small place: the rooms, and the beast's clearing. It moves along a little with the hero (sway: to the sides, sz: to and fro). A place can also hold the camera for a moment (shot).
 import * as THREE from 'three';
 const v1=new THREE.Vector3(),v2=new THREE.Vector3(),tmp=new THREE.Vector3(),PI2=Math.PI*2;
-export const VIEW_NAMES={room:'The whole room',behind:'From behind',eyes:'What Sarah sees',above:'From above'};
+export const VIEW_NAMES={room:'The whole place',behind:'From behind',eyes:'What Sarah sees',above:'From above'};
 const KIND={behind:{R:4.3,pitch:.47,look:1.05,ahead:1.1,fov:50,turn:1.9},eyes:{R:2.35,pitch:.30,look:1.05,ahead:1.6,fov:60,turn:2.3}};
 // The upright view has its own cameras: higher and a little further back, so the way ahead fills the tall picture.
 // X.focus: something to keep in sight all the time (the beast), because a tall picture shows little to the left and right.
@@ -17,7 +17,7 @@ export class View{
   turn(dx,dy){if(this.kind==='room'||this.kind==='above'){this.side=Math.max(-.9,Math.min(.9,(this.side||0)-dx*.004))}else{this.fy-=dx*.0062;this.drag=1.1}this.pit=Math.max(-.22,Math.min(.55,this.pit+dy*.0035))}
   update(dt,X,time){const P=X.player,g=P?.c.g,E=this.E,T=E.tall,asp=E.camera.aspect;let fov=50,free=false;this.drag=Math.max(0,this.drag-dt);
     if(X.shot){v1.set(...X.shot.p);v2.set(...X.shot.t);fov=X.shot.fov||44;if(T)fov=tallFit(v1,v2,fov,X.shot.tall,asp)}
-    else if(this.kind==='room'&&X.room){const r=X.room,q=T&&r.tall||r,x=P?P.pos.x*(q.sway??r.sway??.25):0;v1.set(...r.p);v2.set(...r.t);fov=r.fov;if(T)fov=tallFit(v1,v2,fov,r.tall,asp);v1.x+=x;v2.x+=x*(q===r?1.5:1)}
+    else if(this.kind==='room'&&X.room){const r=X.room,q=T&&r.tall||r,x=P?P.pos.x*(q.sway??r.sway??.25):0,z=P?P.pos.z*(q.sz??r.sz??0):0;v1.set(...r.p);v2.set(...r.t);fov=r.fov;if(T)fov=tallFit(v1,v2,fov,r.tall,asp);v1.x+=x;v2.x+=x*(q===r&&!z?1.5:1);v1.z+=z;v2.z+=z}
     else if(this.kind==='above'){v2.copy(P.pos);v2.y=0;v2.z-=.7;v1.set(v2.x,11.2,v2.z+4.4);fov=46;if(T){v2.z-=.5;v1.set(v2.x,14.5,v2.z+5);fov=tallFit(v1,v2,46,{w:9.5,h:13},asp)}}
     else{free=true;const KS=T?TALL:KIND,K=KS[this.kind]||KS.behind,moving=P.moving;const F=T&&this.kind==='behind'&&X.focus?.(),fx=F&&F[0]-P.pos.x,fz=F&&F[1]-P.pos.z;let d=(F?Math.atan2(fx,fz):g.rotation.y)-this.fy;d-=Math.round(d/PI2)*PI2;const back=Math.abs(d)>2.3;
       if(F){if(!this.drag&&Math.hypot(fx,fz)>1.3)this.fy+=d*Math.min(1,dt*2.6)}else if(!this.drag&&!(moving&&back)&&(moving||this.kind==='eyes'))this.fy+=Math.max(-1,Math.min(1,d*2))*dt*K.turn*(P.stick?Math.min(1,Math.hypot(...P.stick)*1.2):1);

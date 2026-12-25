@@ -8,7 +8,7 @@ import {timed} from '../minigame.js';
 import {visit} from '../visit.js';
 const U=.4,LZ=2.4,LW=1.35,BR=[16.8,20.0],FX=10,END=27.6,YARD=6.3,COW=[.45,-.9],WOMAN=[-1.75,-.1];
 const SHOT={p:[.7,1.95,5.0],t:[-.35,1.02,-.4],fov:38,tall:{p:[.7,2.7,5.2],t:[-.3,.75,-.2],w:3.5}};
-export default {name:'The farm',music:'farm',views:['behind','eyes','above'],light:{...DAY,sky:{top:'#7fb0f5',mid:'#ffd9ea',low:'#fff0dc',sun:[-.6,.32,-.6],sunCol:'#ffe0b0',glow:1},sun:{dir:[-.62,.72,.5],col:'#ffe0b8',int:3},hemi:['#ffe6f4','#a8b86a',.9],fog:['#ffe3ea',26,95],area:10,centre:[0,.8,-1.5],warm:.35,bloom:.3,vig:.12},
+export default {name:'The farm',music:'farm',views:['behind','eyes','above'],open:'eyes',light:{...DAY,sky:{top:'#7fb0f5',mid:'#ffd9ea',low:'#fff0dc',sun:[-.6,.32,-.6],sunCol:'#ffe0b0',glow:1},sun:{dir:[-.62,.72,.5],col:'#ffe0b8',int:3},hemi:['#ffe6f4','#a8b86a',.9],fog:['#ffe3ea',26,95],area:10,centre:[0,.8,-1.5],warm:.35,bloom:.3,vig:.12},
 async build(X){const Q=X.G,s=Q.s,L=Q.level.milk,wet=x=>x>=42&&x<50,g=ground(X,{x:-34,z:-34,w:122,d:58,c:(x,y,z)=>wet(x)?undefined:(z<-12&&x<-6&&x>-26)?(((x+60)>>1)%2?'#a8693a':'#8f5730'):(Math.abs(x+4-Math.sin(z*.18)*3)<2.6&&z>2)||(x>-3&&Math.abs(z-5.5)<3.4+Math.sin(x*.5)*.4)?mix(PATH,3)(x,y,z):mix(['#8fd860','#83d058','#9ade6a'],4)(x,y,z)});g.fewPads=true;
   g.box(42,-2,-34,8,1,58,'_#6fb3d6');for(const x of[41,50])g.box(x,-1,-34,1,1,58,mix(['#8fd860','#83d058'],3));
   for(let x=-25;x<-7;x+=4)for(let z=-30;z<-13;z+=2){g.box(x,0,z,1,2,1,'leaf!#5fca4b');if((x+z)%3===0)g.set(x,2,z,'#ff9a2e')}await X.putBig(g,24);

@@ -1,5 +1,5 @@
 // The installed game: keeps every file on the device for playing offline, installs from the menu, and takes new versions quietly.
-export const VERSION='1.1.0';
+export const VERSION='1.2.0';
 // only on its own website: a test page inside another app can't be installed
 const site=/\.github\.io$/.test(location.hostname)||location.search.includes('app=1');
 const mode=m=>!!globalThis.matchMedia?.(`(display-mode: ${m})`).matches;

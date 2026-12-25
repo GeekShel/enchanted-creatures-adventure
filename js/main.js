@@ -28,11 +28,13 @@ G.fade=f=>ui.fade(f);
 // ------- moving between places -------
 G.go=async(name,o={})=>{const me=++G.busy,P=PLACES[name],first=!G.X;if(!first&&!o.now)await ui.fade(()=>ui.load(true,P.name));else ui.load(true,P.name);if(me!==G.busy)return;
   if(G.X){G.X.alive=false;G.X.live=false;G.X.leave?.()}hush(true);waits.clear();ui.balls(null);ui.boss(null);ui.goal(null);ui.teach(null);ui.timer(null);powers.clear();$('#big').hidden=true;await new Promise(r=>setTimeout(r,40));G.place=name;const s=G.s;
-  if(name!=='title'){s.place=name;if(o.cp!==undefined)s.cp=o.cp;else if(name!=='maze')s.cp=0;if(name==='beast'&&s.beast&&!s.done&&!G.skipTo)G.skipTo='shoe';G.save.keep()}
+  if(name!=='title'){s.place=name;if(s.cam?.p!==name)delete s.cam;if(o.cp!==undefined)s.cp=o.cp;else if(name!=='maze')s.cp=0;if(name==='beast'&&s.beast&&!s.done&&!G.skipTo)G.skipTo='shoe';G.save.keep()}
   const X=new World(G);X.mats=E.materials();X.scene=E.start(P.light);G.X=null;
   try{await P.build(X)}catch(e){console.error('build',name,e);window.__err=name+': '+e.message;throw e}if(me!==G.busy)return;
-  if(P!==title){const H=HEROES[G.level.hero],c=await X.char(H.model);X.hero=c;const at=X.spawn(s.cp),k=o.keep;X.player=new Player(G,X,c,H);X.player.at(k?k[0]:at.x,k?k[1]:0,k?k[2]:at.z,k?k[3]:at.ry);view.snap(k?k[3]:at.ry);view.set(P.views.includes(G.view.kind)&&G.view.kind!=='room'&&P.views[0]!=='room'?G.view.kind:P.views[0]);X.views??=P.views;view.k=9}else view.cut=true;ui.controls({joy:1,jump:1});
-  if(me!==G.busy)return;X.ready=true;G.X=X;X.lay?.(ui.tall);E.resize();for(const c of X.chars)c.update(.016,G.time);step(.016);E.render();ui.play(name!=='title');ui.stats();$('#title').hidden=name!=='title';if(name==='title'){$('#cont').hidden=!G.save.any||G.s.done;$('#start').textContent=G.save.any?'New game':'Play'}ui.load(false);A.play(P.music);window.__ready=name;slowN=fastN=0;look=1.2;
+  if(P!==title){const H=HEROES[G.level.hero],c=await X.char(H.model);X.hero=c;const at=X.spawn(s.cp),k=o.keep;X.player=new Player(G,X,c,H);X.player.at(k?k[0]:at.x,k?k[1]:0,k?k[2]:at.z,k?k[3]:at.ry);view.snap(k?k[3]:at.ry);X.views??=P.views;
+    // every place opens with its own camera (open, or its first view). What the player picks with the camera button stays until the next place, also after a lost heart or a reload
+    const pick=s.cam?.k;view.set(X.views.includes(pick)?pick:P.open||X.views[0]);view.k=9;ui.viewName(view.kind)}else view.cut=true;
+  if(me!==G.busy)return;X.ready=true;G.X=X;ui.controls({joy:1,jump:1,noCam:X.still});X.lay?.(ui.tall);E.resize();for(const c of X.chars)c.update(.016,G.time);step(.016);E.render();ui.play(name!=='title');ui.stats();$('#title').hidden=name!=='title';if(name==='title'){$('#cont').hidden=!G.save.any||G.s.done;$('#start').textContent=G.save.any?'New game':'Play'}ui.load(false);A.play(P.music);window.__ready=name;slowN=fastN=0;look=1.2;
   if(name!=='title')setTimeout(()=>{if(me===G.busy){X.live=true;X.begin?.()}},350)};
 G.newGame=()=>{G.save.start();G.go('home')};G.title=()=>G.go('title');
 // ------- hearts and wands -------
@@ -70,7 +72,7 @@ const jump=()=>{A.start();const p=P();if(p&&!G.paused){p.jump();if(ui.teachOn===
 // these act on finger down, because a tap right after a swipe may give no click
 const press=(q,f)=>{const b=$(q);b.onpointerdown=e=>{e.preventDefault();f()};b.onclick=e=>{if(e.detail===0)f()}};
 for(const[q,f]of[['#act',()=>G.X?.act?.()],['#bomb',()=>G.X?.boom?.()],['#hint',()=>G.X?.hint?.()],['#mleft',()=>G.X?.squeeze?.(0)],['#mright',()=>G.X?.squeeze?.(1)],['#speed',()=>powers.press('speed')],['#water',()=>powers.press('water')],['#spark',()=>powers.press('spark')]])press(q,()=>{A.start();if(!G.paused)f()});
-press('#camb',()=>{A.start();A.fx('tap',.6);const o=G.X?.views;if(!o)return;const k=o[(o.indexOf(view.kind)+1)%o.length];view.set(k);look=Math.min(look,.9);if(k!=='above'&&k!=='room')view.fy=G.X.player.c.g.rotation.y;ui.viewName(k)});
+press('#camb',()=>{A.start();A.fx('tap',.6);const o=G.X?.views;if(!o||G.X.shot)return;const k=o[(o.indexOf(view.kind)+1)%o.length];view.set(k);G.s.cam={p:G.place,k};dirty=true;look=Math.min(look,.9);if(k!=='above'&&k!=='room')view.fy=G.X.player.c.g.rotation.y;ui.viewName(k)});
 // arrow keys and space help when testing on a computer
 {const K=new Set(),ks=()=>{const p=P();if(!p)return;const x=(K.has('ArrowRight')?1:0)-(K.has('ArrowLeft')?1:0),y=(K.has('ArrowDown')?1:0)-(K.has('ArrowUp')?1:0),l=Math.hypot(x,y);p.stick=l?[x/l,y/l]:null;if(l)ui.taught('stick')};addEventListener('keydown',e=>{if(e.key==='Escape')return menu($('#menu').hidden);if(e.target.closest?.('#menu,#cardwrap,#title'))return;if(/^Arrow/.test(e.key)){K.add(e.key);ks()}else if(e.key===' '){e.preventDefault();if(!e.repeat)jump()}});addEventListener('keyup',e=>{if(K.delete(e.key))ks()})}
 // ------- title and menu -------

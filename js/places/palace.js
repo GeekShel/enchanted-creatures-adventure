@@ -5,7 +5,7 @@ import {clouds,specks,burst,mesh,P,glint,mix,starGeo,GRASS,GREEN,bush} from '../
 import {G0 as G,PI} from '../world.js';
 import {DAY,ground,scatter,castle,flagTex,princessPlane} from '../kit.js';
 const U=.4,CZ=-13.5,STARS=[[-3.5,1.55,2.6],[3.5,1.55,-1.4],[-3.5,1.55,-5.4]];
-export default {name:'The palace',music:'palace',views:['behind','eyes','above'],light:{...DAY,sky:{top:'#4a86f0',mid:'#c9d8ff',low:'#ffe6f2',sun:[.6,.5,.3],glow:1},sun:{dir:[.55,.78,.62],col:'#ffeccc',int:3.2},hemi:['#e4ecff','#d8b9a0',.8],fog:['#d5e2ff',34,130],area:12,centre:[0,1,-4],bloom:.24},
+export default {name:'The palace',music:'palace',views:['behind','eyes','above'],open:'eyes',light:{...DAY,sky:{top:'#4a86f0',mid:'#c9d8ff',low:'#ffe6f2',sun:[.6,.5,.3],glow:1},sun:{dir:[.55,.78,.62],col:'#ffeccc',int:3.2},hemi:['#e4ecff','#d8b9a0',.8],fog:['#d5e2ff',34,130],area:12,centre:[0,1,-4],bloom:.24},
 async build(X){const Q=X.G,s=Q.s,g=ground(X,{x:-40,z:-50,w:80,d:76,c:(x,y,z)=>Math.abs(x+.5)<4?((Math.abs(x+.5)>3)?'#ffd35a':mix(['#e0304a','#d42a44'],3)(x,y,z)):Math.abs(x+.5)<13&&z>-30?(((x+80)>>2)+((z+80)>>2))&1?'_#ffffff':'_#f3dce8':mix(GRASS,4)(x,y,z)});g.fewPads=true;await X.putBig(g,24);
   const cv=X.vox({u:.55,h:.34,seed:4,bevel:.03,max:4});castle(cv);const D=[];for(let x=-3;x<3;x++)for(let y=0;y<8;y++){if(Math.abs(x+.5)>2&&y>6)continue;cv.set(x,y,-1,null);D.push([x,y])}cv.box(-3,0,-2,6,8,1,(x,y)=>y===0?'#c9294a':(x===-3||x===2)?'gold!#ffc53a':y===5&&(x===-1||x===0)?'lamp!#ffe9a0':'#7b52b0');const cm=await X.putBig(cv,30);cm.position.set(0,0,CZ);
   // two door leaves that swing in

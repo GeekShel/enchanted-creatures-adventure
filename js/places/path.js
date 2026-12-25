@@ -5,7 +5,7 @@ import {G0 as G,PI} from '../world.js';
 import {rand} from '../rand.js';
 import {DAY,PINKS,butterfly} from '../kit.js';
 const U=.4,END=-43,mid=z=>Math.sin(z*.17)*1.9,HALF=1.75,RIVER=[-20.4,-19.2],LOGS=[-11.6,-26.2],STRING=-33;
-export default {name:'Practice path',music:'forest',views:['behind','eyes','above'],light:{...DAY,sun:{dir:[.5,.9,.28],col:'#fff0c8',int:3.3},hemi:['#cfeaff','#7aae58',.75],area:12,bloom:.22,fog:['#cfefff',26,85],far:140},
+export default {name:'Practice path',music:'forest',views:['behind','eyes','above'],open:'above',light:{...DAY,sun:{dir:[.5,.9,.28],col:'#fff0c8',int:3.3},hemi:['#cfeaff','#7aae58',.75],area:12,bloom:.22,fog:['#cfefff',26,85],far:140},
 async build(X){const Q=X.G,s=Q.s,r=rand(31),g=X.vox({max:6,jitter:.035,seed:5,fewPads:true}),wet=z=>{const q=(z+.5)*U;return q>RIVER[0]&&q<RIVER[1]};
   for(let z=-122;z<26;z++)for(let x=-34;x<34;x++){const on=Math.abs((x+.5)*U-mid(z*U))<1.55&&z<9,w=wet(z);if(w){g.set(x,-5,z,'#e8d6a0');continue}g.set(x,-1,z,on?mix(['_#f0d49a','_#e8c888','#f5ddaa'],2)(x,0,z):mix(GRASS,4));if(wet(z-1)||wet(z+1)||z===-122||x===-34||x===33)for(let y=-5;y<-1;y++)g.set(x,y,z,'#b98552')}
   const v=X.vox({max:4,jitter:.05,seed:12,floor:0});

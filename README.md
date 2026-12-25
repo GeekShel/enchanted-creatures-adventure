@@ -13,7 +13,7 @@ Plain JavaScript modules and three.js. There is no build step: any web server th
 - `js/data/levels.js`: heroes, pets, villains, levels, and all the numbers to tune.
 - `js/data/lines.js`: every spoken line.
 - `js/places/`: one file for each place. To add one, put it there, name it in `PLACES` in `js/main.js`, and add it to the level's list of places.
-- `js/engine.js`: light and the Low, Medium and High graphics settings. `js/view.js`: cameras, with their own set for the upright view (`TALL`, and `tall:` beside a place's fixed cameras). `js/player.js`: walking and jumping. `js/mazegen.js`: the maze.
+- `js/engine.js`: light and the Low, Medium and High graphics settings. `js/view.js`: cameras, with their own set for the upright view (`TALL`, and `tall:` beside a place's fixed cameras). Every place opens with its own camera: `open` in its file, or the first of its `views`. What the player picks with the camera button stays until the next place. `js/player.js`: walking and jumping. `js/mazegen.js`: the maze.
 - `sw.js`: keeps the whole game on the device for playing offline.
 
 ## Making a new version
